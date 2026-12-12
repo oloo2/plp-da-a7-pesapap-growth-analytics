@@ -1,9 +1,9 @@
 -- ============================================================================
--- PesaPap Fintech Growth Analytics (Week 5 / Assignment 5)
+-- PesaPap Fintech Growth Analytics
 -- Database: pesapap.db (tables: users, transactions, experiment)
 -- ============================================================================
 
--- VALIDATION QUERY: Identify and quantify transactions recorded before the user's signup_date (txn_date < signup_date)
+-- VALIDATION QUERY: Identification and quantification of transactions recorded before the user's signup_date (txn_date < signup_date)
 SELECT
     COUNT(*) AS total_transactions,
     SUM(CASE WHEN t.txn_date < u.signup_date THEN 1 ELSE 0 END) AS invalid_pre_signup_txns,
@@ -30,7 +30,7 @@ JOIN users u ON t.user_id = u.user_id
 WHERE t.txn_date >= u.signup_date;
 
 
--- QUESTION A: What are PesaPap's headline platform KPIs (registered users, active users, activation rate, valid transactions, total GTV, and average transaction value)?
+-- PesaPap's headline platform KPIs (registered users, active users, activation rate, valid transactions, total GTV, and average transaction value)
 SELECT
     (SELECT COUNT(*) FROM users) AS total_registered_users,
     COUNT(DISTINCT user_id) AS active_transacting_users,
@@ -41,7 +41,7 @@ SELECT
 FROM valid_transactions;
 
 
--- QUESTION B: How do transaction volume, Gross Transaction Value (GTV), revenue share, and average ticket size compare across products?
+-- Transaction volume, Gross Transaction Value (GTV), revenue share, and average ticket size comparison across products
 SELECT
     product,
     COUNT(txn_id) AS txn_count,
@@ -54,7 +54,7 @@ GROUP BY product
 ORDER BY total_gtv_kes DESC;
 
 
--- QUESTION C: Which counties drive the highest user adoption, transaction volume, and Gross Transaction Value (GTV)?
+-- Counties driving the highest user adoption, transaction volume, and Gross Transaction Value (GTV)
 SELECT
     u.county,
     COUNT(DISTINCT u.user_id) AS registered_users,
@@ -68,7 +68,7 @@ GROUP BY u.county
 ORDER BY total_gtv_kes DESC;
 
 
--- QUESTION D: How do acquisition channels compare in user signups, activation rate, and revenue per acquired user?
+-- Acquisition channels: compare in user signups, activation rate, and revenue per acquired user
 SELECT
     u.acquisition_channel,
     COUNT(DISTINCT u.user_id) AS total_signups,
@@ -83,7 +83,7 @@ GROUP BY u.acquisition_channel
 ORDER BY total_gtv_kes DESC;
 
 
--- QUESTION E: Who are the top 10 highest-value PesaPap customers by cumulative valid transaction spend?
+-- The top 10 highest-value PesaPap customers by cumulative valid transaction spend
 SELECT
     vt.user_id,
     vt.county,
@@ -99,7 +99,7 @@ ORDER BY lifetime_gtv_kes DESC
 LIMIT 10;
 
 
--- QUESTION F: How do Experiment Group A (Control) and Group B (Simplified Sign-Up) compare in sample balance and conversion rate?
+-- Experiment Group A (Control) and Group B (Simplified Sign-Up): compare in sample balance and conversion rate
 SELECT
     e."group" AS experiment_group,
     COUNT(e.user_id) AS assigned_users,
@@ -111,7 +111,7 @@ GROUP BY e."group"
 ORDER BY e."group";
 
 
--- QUESTION G: What is PesaPap's monthly Gross Transaction Value (GTV) trend, month-over-month growth rate, and growth regime? (Uses CTE, LAG, and CASE WHEN)
+-- PesaPap's monthly Gross Transaction Value (GTV) trend, month-over-month growth rate, and growth regime? (Uses CTE, LAG, and CASE WHEN)
 WITH monthly_metrics AS (
     SELECT
         SUBSTR(txn_date, 1, 7) AS txn_month,
@@ -150,7 +150,7 @@ FROM monthly_growth
 ORDER BY txn_month;
 
 
--- QUESTION H: How quickly do users place repeat transactions after a prior transaction, and how are transactions distributed across repeat-cadence tiers? (Uses CTE, LAG, and CASE WHEN)
+-- Quick users place repeat transactions after a prior transaction, and how are transactions distributed across repeat-cadence tiers? (Uses CTE, LAG, and CASE WHEN)
 WITH ordered_user_txns AS (
     SELECT
         user_id,
